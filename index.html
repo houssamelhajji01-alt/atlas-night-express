@@ -142,7 +142,7 @@ nav button[aria-current=true]{color:var(--g2)}
 </style>
 <!-- MAIN -->
 <section class="scr" id="s-main">
-<div class="bar"><span class="seat" id="mseat"></span><h2 id="mname"></h2></div>
+<div class="bar"><span class="seat" id="mseat"></span><h2 id="mname"></h2></div><button id="swap" style="background:none;border:0;color:var(--mut);font-size:14px;text-decoration:underline;padding:6px 0;min-height:36px">Not you? Board with another ticket</button>
 
 <div class="tab on" id="t-file">
 <div class="card"><div class="lbl">Who you are</div><p class="q" id="fline"></p>
@@ -305,7 +305,7 @@ function holdTo(el,ms,done){let t0=0,raf=0;const step=()=>{const p=Math.min(1,(p
  el.addEventListener("pointerdown",start);["pointerup","pointerleave","pointercancel"].forEach(x=>el.addEventListener(x,()=>stop()));el.addEventListener("contextmenu",e=>e.preventDefault())}
 /* ---------- flow ---------- */
 $("go").onclick=()=>{au();const r=decode($("code").value);if(!r||r.c>15){$("err").textContent="That code isn’t on the manifest. Check the big screen.";$("code").classList.add("shake");setTimeout(()=>$("code").classList.remove("shake"),400);return}
- S={code:$("code").value.toUpperCase(),c:r.c,t:r.t};save();fill();whistle();show("s-punch")};
+ S={code:$("code").value.toUpperCase(),c:r.c,t:r.t,g:new URLSearchParams(location.search).get("g")||""};save();fill();whistle();show("s-punch")};
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 holdTo($("hold"),1100,()=>{noise(.18,.9,2500);buzz();$("tk").classList.add("punched");S.p=1;save();setTimeout(()=>show("s-car"),1200)});
 document.querySelectorAll(".car").forEach(b=>b.onclick=()=>{S.car=+b.dataset.c;save();chime();fill();show("s-main")});
@@ -315,6 +315,10 @@ $("tgo").onclick=()=>{if($("tw").value.trim().toUpperCase()===TELE){S.tg=1;save(
 $("ago").onclick=()=>{if($("aw").value.trim().toUpperCase()!==ARR){$("aerr").textContent="Not yet. Wait for the conductor.";return}
  const m=(S.m||[]).filter(x=>x.ok);$("met").innerHTML=m.length?m.map(x=>`<li>${esc(x.n)}</li>`).join(""):"<li>Everyone, in the end.</li>";whistle();show("s-arr")};
 $("notes").oninput=e=>{S.notes=e.target.value;save()};
+
+$("swap").onclick=()=>{const b=$("swap");if(!b.dataset.c){b.dataset.c=1;b.textContent="Tap again to leave this seat (your clues will be cleared)";setTimeout(()=>{delete b.dataset.c;b.textContent="Not you? Board with another ticket"},4000);return}
+ S={};save();$("code").value="";$("err").textContent="";$("tk").classList.remove("punched");document.querySelectorAll("nav button").forEach((x,i)=>x.setAttribute("aria-current",i===0));document.querySelectorAll(".tab").forEach((t,i)=>t.classList.toggle("on",i===0));show("s-board")};
+const GAME=new URLSearchParams(location.search).get("g");if(GAME&&S.g&&S.g!==GAME){S={};save()}
 /* resume */
 if(S.code&&S.c!=null){fill();if(S.car!=null)show("s-main");else if(S.p)show("s-car");else show("s-punch")}
 /* ---------- sky & snow ---------- */
